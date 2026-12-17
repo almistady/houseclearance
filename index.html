@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<title>Home Sale List</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<meta name="apple-mobile-web-app-title" content="Sale List">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --accent:#1f6f5c; --accent-2:#e8f3ef; --ink:#1c2422; --muted:#6b7672;
+  --line:#dfe6e3; --bg:#f5f7f6; --danger:#c0392b; --radius:14px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header.top{background:var(--accent);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 18px}
+header.top h1{margin:0;font-size:24px;letter-spacing:.2px}
+header.top p{margin:4px 0 0;opacity:.85;font-size:14px}
+main{padding:16px 0 calc(260px + env(safe-area-inset-bottom))}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 16px}
+details.card summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"▾";color:var(--muted)}
+details[open].card summary::after{content:"▴"}
+details.card[open] summary{margin-bottom:12px}
+h2{font-size:18px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 12px}
+input[type=text],input[type=number],input[type=tel],select,textarea,input:not([type]){
+  display:block;width:100%;margin-top:6px;padding:11px 12px;font:16px var(--font);color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;background:#fbfcfc;-webkit-appearance:none;appearance:none}
+select{background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%);
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;background:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label.check{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:500;font-size:15px}
+label.check input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.field-label{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.photos{display:flex;gap:10px;margin-bottom:14px}
+.ph{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;background:#eef2f0;border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:26px;padding:0;cursor:pointer}
+.ph.add{display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px dashed #b9c7c2;background:#f7faf9;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer}
+.ph.add b{font-size:28px;line-height:1}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 button{width:100%;padding:13px 10px}
+button{font:600 15px var(--font);border-radius:10px;padding:11px 16px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.ghost{background:transparent}
+button.danger{color:var(--danger);border-color:#f0c9c4}
+button:disabled{opacity:.5}
+button.big{width:100%;padding:15px;font-size:17px;border-radius:12px}
+.list-head{display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px 10px}
+.list-head h2{margin:0}
+#countBadge{color:var(--muted);font-weight:500;font-size:15px}
+#totalTxt{color:var(--muted);font-size:14px}
+.item{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:10px;position:relative}
+.item .num{flex:0 0 34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.item.sold{opacity:.6}
+.item.sold .num{background:#9aa5a1}
+.thumbs{display:flex;gap:6px;flex:0 0 auto}
+.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.info{flex:1;min-width:0}
+.info .name{font-weight:700;font-size:16px;word-wrap:break-word}
+.info .price{color:var(--accent);font-weight:700;margin-top:2px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;background:var(--accent-2);color:var(--accent);margin:6px 6px 0 0}
+.chip.neg{background:#fff4e0;color:#a56a00}
+.chip.soldchip{background:#fde8e6;color:var(--danger)}
+.info .notes{color:var(--muted);font-size:13px;margin-top:6px;white-space:pre-wrap;word-wrap:break-word}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.actions button{padding:6px 10px;font-size:13px;border-radius:8px}
+#empty{text-align:center;color:var(--muted);padding:28px 12px;background:#fff;border:1px dashed var(--line);border-radius:var(--radius)}
+.muted{color:var(--muted);font-size:14px;margin:0 0 12px}
+.bottombar{position:fixed;left:0;right:0;bottom:0;background:rgba(245,247,246,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.overlay{position:fixed;inset:0;background:rgba(10,20,17,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay[hidden]{display:none}
+.dialog{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:380px;text-align:center}
+.dialog h3{margin:0 0 6px}
+.dialog p{color:var(--muted);margin:0 0 16px}
+.dialog .btns{flex-direction:column}
+.spinner{width:36px;height:36px;border:4px solid var(--accent-2);border-top-color:var(--accent);border-radius:50%;margin:4px auto 12px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:480px){
+  .item{flex-wrap:wrap}
+  .thumbs img{width:58px;height:58px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Home Sale List</h1>
+    <p>Add your items, then export one PDF to share.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <details class="card" id="settingsBox">
+    <summary>List settings</summary>
+    <label>List title<input type="text" id="sTitle" placeholder="Items for Sale" maxlength="60"></label>
+    <div class="row2">
+      <label>Contact name<input type="text" id="sName" placeholder="Optional" maxlength="40"></label>
+      <label>Phone / WhatsApp<input type="tel" id="sPhone" placeholder="Optional" maxlength="25"></label>
+    </div>
+    <div class="row2">
+      <label>Currency<input type="text" id="sCurrency" placeholder="SAR" maxlength="8"></label>
+      <label>Location<input type="text" id="sLocation" placeholder="Optional, e.g. Dammam" maxlength="40"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="sIncludeSold"> Include sold items in the PDF</label>
+  </details>
+
+  <section class="card" id="formCard">
+    <h2 id="formTitle">Add an item</h2>
+    <form id="itemForm" autocomplete="off">
+      <label>Item name *<input type="text" id="fName" required maxlength="80" placeholder="e.g. Office chair" dir="auto"></label>
+      <div class="row2">
+        <label>Price<input type="number" id="fPrice" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+        <label>Condition
+          <select id="fCond">
+            <option>New</option>
+            <option>Like New</option>
+            <option>Excellent</option>
+            <option selected>Good</option>
+            <option>Fair</option>
+            <option>Needs Repair</option>
+          </select>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="fNeg"> Price is negotiable</label>
+      <label>Notes (optional)<textarea id="fNotes" rows="2" maxlength="300" placeholder="Brand, size, age, pickup details…" dir="auto"></textarea></label>
+      <div class="field-label">Photos (up to 2)</div>
+      <div class="photos" id="fPhotos"></div>
+      <input type="file" id="fFile" accept="image/*" multiple hidden>
+      <div class="btns">
+        <button type="submit" class="primary" id="saveBtn">Add item</button>
+        <button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <div class="list-head">
+      <h2>Items <span id="countBadge"></span></h2>
+      <span id="totalTxt"></span>
+    </div>
+    <div id="list"></div>
+    <p id="empty">No items yet. Add your first item above.</p>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Backup &amp; family sharing</h2>
+    <p class="muted">Your list is saved on this device. Save a backup file to keep it safe or send it to family so they can load and edit the same list.</p>
+    <div class="grid2">
+      <button type="button" id="backupBtn">Save backup</button>
+      <button type="button" id="restoreBtn">Load backup</button>
+      <button type="button" id="clearSoldBtn">Remove sold items</button>
+      <button type="button" id="clearBtn" class="danger">Clear all</button>
+    </div>
+    <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+  </section>
+</main>
+
+<div class="bottombar">
+  <div class="wrap"><button type="button" id="pdfBtn" class="primary big">Export PDF</button></div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" id="dialog"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Storage (IndexedDB, with memory fallback) ---------- */
+const DB = {
+  db: null, mem: {},
+  open() {
+    return new Promise(res => {
+      try {
+        const r = indexedDB.open('homeSaleList', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => { this.db = r.result; res(); };
+        r.onerror = () => res();
+      } catch (e) { res(); }
+    });
+  },
+  get(k) {
+    if (!this.db) return Promise.resolve(this.mem[k]);
+    return new Promise((res, rej) => {
+      const q = this.db.transaction('kv').objectStore('kv').get(k);
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    });
+  },
+  set(k, v) {
+    if (!this.db) { this.mem[k] = v; return Promise.resolve(); }
+    return new Promise((res, rej) => {
+      const tx = this.db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(v, k);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+    });
+  }
+};
+
+/* ---------- State ---------- */
+let items = [];
+let settings = { title: '', name: '', phone: '', currency: 'SAR', location: '', includeSold: false };
+let formPhotos = [];
+let editingId = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const cur = () => (settings.currency || 'SAR').trim();
+
+function fmtPrice(it) {
+  if (it.price === '' || it.price == null || isNaN(Number(it.price))) return 'Ask for price';
+  return Number(it.price).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ' + cur();
+}
+
+async function saveItems() {
+  try { await DB.set('items', items); }
+  catch (e) { alert('Could not save — the device storage may be full. Try removing some photos or items.'); }
+}
+async function saveSettings() { try { await DB.set('settings', settings); } catch (e) {} }
+
+/* ---------- Image compression ---------- */
+function compressImage(file, max = 1200, q = 0.82) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * s), h = Math.round(img.naturalHeight * s);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read this image.')); };
+    img.src = url;
+  });
+}
+
+/* ---------- Form ---------- */
+function renderFormPhotos() {
+  const box = $('fPhotos');
+  box.innerHTML = formPhotos.map((p, i) =>
+    `<div class="ph"><img src="${p}" alt="Photo ${i + 1}"><button type="button" class="x" data-rm="${i}" aria-label="Remove photo">×</button></div>`
+  ).join('') + (formPhotos.length < 2 ? `<div class="ph add" id="addPhoto" role="button" tabindex="0"><b>+</b>Add photo</div>` : '');
+}
+$('fPhotos').addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { formPhotos.splice(Number(rm.dataset.rm), 1); renderFormPhotos(); return; }
+  if (e.target.closest('#addPhoto')) $('fFile').click();
+});
+$('fFile').addEventListener('change', async e => {
+  const files = [...e.target.files].slice(0, 2 - formPhotos.length);
+  for (const f of files) {
+    try { formPhotos.push(await compressImage(f)); } catch (err) { alert(err.message); }
+  }
+  e.target.value = '';
+  renderFormPhotos();
+});
+
+function resetForm() {
+  editingId = null; formPhotos = [];
+  $('itemForm').reset(); $('fCond').value = 'Good';
+  $('formTitle').textContent = 'Add an item';
+  $('saveBtn').textContent = 'Add item';
+  $('cancelEdit').hidden = true;
+  renderFormPhotos();
+}
+$('cancelEdit').addEventListener('click', resetForm);
+
+$('itemForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('fName').value.trim();
+  if (!name) { $('fName').focus(); return; }
+  const data = {
+    name,
+    price: $('fPrice').value.trim(),
+    condition: $('fCond').value,
+    negotiable: $('fNeg').checked,
+    notes: $('fNotes').value.trim(),
+    photos: formPhotos.slice()
+  };
+  if (editingId) {
+    const it = items.find(i => i.id === editingId);
+    if (it) Object.assign(it, data);
+  } else {
+    items.push({ id: uid(), sold: false, created: Date.now(), ...data });
+  }
+  await saveItems();
+  resetForm(); renderList();
+});
+
+function startEdit(id) {
+  const it = items.find(i => i.id === id); if (!it) return;
+  editingId = id;
+  $('fName').value = it.name; $('fPrice').value = it.price ?? '';
+  $('fCond').value = it.condition || 'Good'; $('fNeg').checked = !!it.negotiable;
+  $('fNotes').value = it.notes || ''; formPhotos = (it.photos || []).slice();
+  $('formTitle').textContent = 'Edit item';
+  $('saveBtn').textContent = 'Save changes';
+  $('cancelEdit').hidden = false;
+  renderFormPhotos();
+  $('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- List ---------- */
+function numbers() { let n = 0; return items.map(it => it.sold ? null : ++n); }
+
+function renderList() {
+  const nums = numbers();
+  const avail = items.filter(i => !i.sold);
+  $('countBadge').textContent = items.length ? `(${avail.length} available${items.length - avail.length ? ', ' + (items.length - avail.length) + ' sold' : ''})` : '';
+  const total = avail.reduce((s, i) => s + (Number(i.price) || 0), 0);
+  $('totalTxt').textContent = avail.length ? 'Total: ' + total.toLocaleString('en-US') + ' ' + cur() : '';
+  $('empty').hidden = items.length > 0;
+  $('list').innerHTML = items.map((it, idx) => `
+    <div class="item ${it.sold ? 'sold' : ''}">
+      <div class="num">${it.sold ? '✓' : nums[idx]}</div>
+      ${(it.photos || []).length ? `<div class="thumbs">${it.photos.map(p => `<img src="${p}" alt="">`).join('')}</div>` : ''}
+      <div class="info">
+        <div class="name" dir="auto">${esc(it.name)}</div>
+        <div class="price">${esc(fmtPrice(it))}</div>
+        <span class="chip">${esc(it.condition)}</span>${it.negotiable ? '<span class="chip neg">Negotiable</span>' : ''}${it.sold ? '<span class="chip soldchip">Sold</span>' : ''}
+        ${it.notes ? `<div class="notes" dir="auto">${esc(it.notes)}</div>` : ''}
+        <div class="actions">
+          <button type="button" data-act="up" data-id="${it.id}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up">↑</button>
+          <button type="button" data-act="down" data-id="${it.id}" ${idx === items.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button>
+          <button type="button" data-act="edit" data-id="${it.id}">Edit</button>
+          <button type="button" data-act="sold" data-id="${it.id}">${it.sold ? 'Mark available' : 'Mark sold'}</button>
+          <button type="button" data-act="del" data-id="${it.id}" class="danger">Delete</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+$('list').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const i = items.findIndex(x => x.id === b.dataset.id); if (i < 0) return;
+  const act = b.dataset.act;
+  if (act === 'edit') return startEdit(items[i].id);
+  if (act === 'up' && i > 0) [items[i - 1], items[i]] = [items[i], items[i - 1]];
+  if (act === 'down' && i < items.length - 1) [items[i + 1], items[i]] = [items[i], items[i + 1]];
+  if (act === 'sold') items[i].sold = !items[i].sold;
+  if (act === 'del') {
+    if (!confirm(`Delete "${items[i].name}"?`)) return;
+    if (editingId === items[i].id) resetForm();
+    items.splice(i, 1);
+  }
+  await saveItems(); renderList();
+});
+
+/* ---------- Settings ---------- */
+const sMap = { sTitle: 'title', sName: 'name', sPhone: 'phone', sCurrency: 'currency', sLocation: 'location' };
+function fillSettings() {
+  for (const [id, k] of Object.entries(sMap)) $(id).value = settings[k] || '';
+  $('sIncludeSold').checked = !!settings.includeSold;
+}
+let sTimer;
+for (const [id, k] of Object.entries(sMap)) {
+  $(id).addEventListener('input', () => {
+    settings[k] = $(id).value;
+    clearTimeout(sTimer); sTimer = setTimeout(() => { saveSettings(); renderList(); }, 300);
+  });
+}
+$('sIncludeSold').addEventListener('change', () => { settings.includeSold = $('sIncludeSold').checked; saveSettings(); });
+
+/* ---------- Backup ---------- */
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+const today = () => new Date().toISOString().slice(0, 10);
+
+$('backupBtn').addEventListener('click', async () => {
+  const json = JSON.stringify({ app: 'home-sale-list', version: 1, saved: new Date().toISOString(), settings, items });
+  const file = new File([json], `sale-list-backup-${today()}.json`, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Sale list backup' }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  downloadBlob(file, file.name);
+});
+$('restoreBtn').addEventListener('click', () => $('restoreFile').click());
+$('restoreFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!Array.isArray(data.items)) throw new Error();
+    if (items.length && !confirm(`Replace your current list (${items.length} items) with the backup (${data.items.length} items)?`)) return;
+    items = data.items.map(it => ({
+      id: it.id || uid(), name: String(it.name || ''), price: it.price ?? '', condition: it.condition || 'Good',
+      negotiable: !!it.negotiable, notes: String(it.notes || ''), sold: !!it.sold,
+      photos: Array.isArray(it.photos) ? it.photos.filter(p => typeof p === 'string' && p.startsWith('data:image/')).slice(0, 2) : [],
+      created: it.created || Date.now()
+    }));
+    if (data.settings) settings = { ...settings, ...data.settings };
+    await saveItems(); await saveSettings();
+    resetForm(); fillSettings(); renderList();
+    alert('Backup loaded.');
+  } catch (err) { alert('This file is not a valid sale-list backup.'); }
+});
+$('clearSoldBtn').addEventListener('click', async () => {
+  const n = items.filter(i => i.sold).length;
+  if (!n) return alert('There are no sold items.');
+  if (!confirm(`Remove ${n} sold item(s) from the list?`)) return;
+  items = items.filter(i => !i.sold); await saveItems(); renderList();
+});
+$('clearBtn').addEventListener('click', async () => {
+  if (!items.length) return;
+  if (!confirm('Delete ALL items? Consider saving a backup first.')) return;
+  items = []; await saveItems(); resetForm(); renderList();
+});
+
+/* ---------- Dialog ---------- */
+function showDialog(html) { $('dialog').innerHTML = html; $('overlay').hidden = false; }
+function hideDialog() { $('overlay').hidden = true; }
+
+/* ---------- PDF (drawn on canvas → supports Arabic & English) ---------- */
+const PW = 1240, PH = 1754, M = 70, CW = PW - 2 * M;   // A4 @150dpi
+const PAD = 24, PHOTO = 250, GAP = 14, NUMW = 66, CARD_GAP = 18;
+const FOOT = 50;
+const F = (w, s) => `${w} ${s}px ${getComputedStyle(document.body).fontFamily}`;
+const AR = /[\u0590-\u08FF\uFB1D-\uFEFC]/;
+
+function wrapText(ctx, text, maxW, maxLines) {
+  const out = [];
+  for (const para of String(text).split(/\n/)) {
+    const words = para.split(/\s+/).filter(Boolean);
+    let line = '';
+    for (let w of words) {
+      const t = line ? line + ' ' + w : w;
+      if (ctx.measureText(t).width <= maxW) { line = t; continue; }
+      if (line) out.push(line);
+      while (ctx.measureText(w).width > maxW && w.length > 1) {
+        let k = w.length; while (k > 1 && ctx.measureText(w.slice(0, k)).width > maxW) k--;
+        out.push(w.slice(0, k)); w = w.slice(k);
+      }
+      line = w;
+    }
+    if (line) out.push(line);
+  }
+  if (maxLines && out.length > maxLines) {
+    out.length = maxLines;
+    let l = out[maxLines - 1];
+    while (l.length && ctx.measureText(l + '…').width > maxW) l = l.slice(0, -1);
+    out[maxLines - 1] = l + '…';
+  }
+  return out;
+}
+function textLine(ctx, t, x, y, w) {
+  if (AR.test(t)) { ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillText(t, x + w, y); }
+  else { ctx.direction = 'ltr'; ctx.textAlign = 'left'; ctx.fillText(t, x, y); }
+  ctx.direction = 'ltr'; ctx.textAlign = 'left';
+}
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function loadImg(src) {
+  return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+}
+
+function layoutItem(ctx, it) {
+  const n = (it.photos || []).length;
+  const photosW = n ? n * PHOTO + (n - 1) * GAP : 0;
+  const tx = M + PAD + NUMW + (n ? photosW + 26 : 0);
+  const tw = M + CW - PAD - tx;
+  ctx.font = F('bold', 36); const nameL = wrapText(ctx, it.name, tw, 3);
+  ctx.font = F('normal', 25); const notesL = it.notes ? wrapText(ctx, it.notes, tw, 7) : [];
+  const textH = nameL.length * 44 + 14 + 50 + 50 + (notesL.length ? 10 + notesL.length * 34 : 0);
+  const h = Math.max(n ? PHOTO : 0, textH, 70) + 2 * PAD;
+  return { n, tx, tw, nameL, notesL, h };
+}
+
+function drawHeader(ctx, list) {
+  let y = M;
+  ctx.fillStyle = '#1f6f5c'; rrect(ctx, M, y, CW, 10, 5); ctx.fill();
+  y += 70;
+  ctx.fillStyle = '#1c2422'; ctx.font = F('bold', 56);
+  const title = (settings.title || '').trim() || 'Items for Sale';
+  textLine(ctx, wrapText(ctx, title, CW, 1)[0], M, y, CW);
+  y += 50;
+  ctx.font = F('normal', 26); ctx.fillStyle = '#56625e';
+  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const avail = list.filter(i => !i.sold).length;
+  const info = [`${avail} item${avail === 1 ? '' : 's'} available`, `Updated ${date}`];
+  if ((settings.location || '').trim()) info.push(settings.location.trim());
+  textLine(ctx, info.join('   •   '), M, y, CW);
+  const contact = [settings.name, settings.phone].map(s => (s || '').trim()).filter(Boolean).join('  ·  ');
+  if (contact) {
+    y += 42; ctx.font = F('bold', 28); ctx.fillStyle = '#1f6f5c';
+    textLine(ctx, 'Contact: ' + contact, M, y, CW);
+  }
+  y += 32;
+  ctx.strokeStyle = '#dfe6e3'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(M, y); ctx.lineTo(M + CW, y); ctx.stroke();
+  return y + 26;
+}
+
+function drawFooter(ctx, page, pages) {
+  ctx.font = F('normal', 21); ctx.fillStyle = '#8a9692';
+  const y = PH - M + 10;
+  ctx.textAlign = 'center'; ctx.fillText(`Page ${page} of ${pages}`, PW / 2, y); ctx.textAlign = 'left';
+}
+
+async function drawItem(ctx, it, L, y, num) {
+  // card
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#dfe6e3'; ctx.lineWidth = 2;
+  rrect(ctx, M, y, CW, L.h, 20); ctx.fill(); ctx.stroke();
+  // number
+  const cx = M + PAD + 28, cy = y + PAD + 28;
+  ctx.fillStyle = it.sold ? '#9aa5a1' : '#1f6f5c'; ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = F('bold', num != null && num > 99 ? 22 : 28);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(num != null ? String(num) : '✓', cx, cy + 1);
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  // photos
+  let px = M + PAD + NUMW;
+  for (const src of (it.photos || [])) {
+    const img = await loadImg(src);
+    ctx.save(); rrect(ctx, px, y + PAD, PHOTO, PHOTO, 14); ctx.clip();
+    ctx.fillStyle = '#eef2f0'; ctx.fillRect(px, y + PAD, PHOTO, PHOTO);
+    if (img) {
+      const s = Math.min(PHOTO / img.naturalWidth, PHOTO / img.naturalHeight);
+      const w = img.naturalWidth * s, h = img.naturalHeight * s;
+      ctx.drawImage(img, px + (PHOTO - w) / 2, y + PAD + (PHOTO - h) / 2, w, h);
+    }
+    ctx.restore();
+    px += PHOTO + GAP;
+  }
+  // text
+  let ty = y + PAD + 34;
+  ctx.fillStyle = '#1c2422'; ctx.font = F('bold', 36);
+  for (const l of L.nameL) { textLine(ctx, l, L.tx, ty, L.tw); ty += 44; }
+  ty += 14 + 6;
+  ctx.font = F('bold', 40); ctx.fillStyle = '#1f6f5c';
+  ctx.fillText(fmtPrice(it), L.tx, ty);
+  ty += 22;
+  // chips
+  let chipX = L.tx;
+  const chip = (label, bg, fg) => {
+    ctx.font = F('bold', 22); const w = ctx.measureText(label).width + 28;
+    ctx.fillStyle = bg; rrect(ctx, chipX, ty, w, 38, 19); ctx.fill();
+    ctx.fillStyle = fg; ctx.fillText(label, chipX + 14, ty + 27); chipX += w + 10;
+  };
+  chip(it.condition || 'Good', '#e8f3ef', '#1f6f5c');
+  if (it.negotiable) chip('Negotiable', '#fff4e0', '#a56a00');
+  if (it.sold) chip('SOLD', '#fde8e6', '#c0392b');
+  ty += 38 + 12;
+  if (L.notesL.length) {
+    ty += 30; ctx.font = F('normal', 25); ctx.fillStyle = '#56625e';
+    for (const l of L.notesL) { textLine(ctx, l, L.tx, ty, L.tw); ty += 34; }
+  }
+}
+
+async function buildPdf(list, onProgress) {
+  const { jsPDF } = window.jspdf;
+  const measure = document.createElement('canvas').getContext('2d');
+  const nums = numbers();
+  const entries = list.map(it => ({ it, num: it.sold ? null : nums[items.indexOf(it)], L: layoutItem(measure, it) }));
+
+  // paginate
+  const bottom = PH - M - FOOT;
+  const firstTop = (() => { const c = document.createElement('canvas'); c.width = PW; c.height = PH; return drawHeader(c.getContext('2d'), list); })();
+  const pages = [[]]; let y = firstTop;
+  for (const e of entries) {
+    if (y + e.L.h > bottom && pages[pages.length - 1].length) { pages.push([]); y = M; }
+    e.y = y; pages[pages.length - 1].push(e); y += e.L.h + CARD_GAP;
+  }
+
+  const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
+  const canvas = document.createElement('canvas'); canvas.width = PW; canvas.height = PH;
+  const ctx = canvas.getContext('2d');
+  let done = 0;
+  for (let p = 0; p < pages.length; p++) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#f7f9f8'; ctx.fillRect(0, 0, PW, PH);
+    if (p === 0) drawHeader(ctx, list);
+    for (const e of pages[p]) {
+      await drawItem(ctx, e.it, e.L, e.y, e.num);
+      onProgress(++done, entries.length);
+    }
+    drawFooter(ctx, p + 1, pages.length);
+    if (p > 0) doc.addPage();
+    doc.addImage(canvas.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 595.28, 841.89, undefined, 'FAST');
+    await new Promise(r => setTimeout(r, 0));
+  }
+  return { blob: doc.output('blob'), pages: pages.length };
+}
+
+$('pdfBtn').addEventListener('click', async () => {
+  if (!window.jspdf) return alert('The PDF tool could not load. Please check your internet connection and reload the page.');
+  const list = settings.includeSold ? items.slice() : items.filter(i => !i.sold);
+  if (!list.length) return alert(items.length ? 'All items are marked as sold. Turn on "Include sold items" in settings to export them.' : 'Add at least one item first.');
+  showDialog(`<div class="spinner"></div><h3>Creating PDF…</h3><p id="prog">0 / ${list.length}</p>`);
+  try {
+    const { blob, pages } = await buildPdf(list, (d, t) => { const el = $('prog'); if (el) el.textContent = `${d} / ${t}`; });
+    const name = `${((settings.title || '').trim() || 'Items for Sale').replace(/[^\w\u0600-\u06FF\- ]+/g, '').trim().replace(/\s+/g, '-') || 'sale-list'}-${today()}.pdf`;
+    const file = new File([blob], name, { type: 'application/pdf' });
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+    showDialog(`<h3>PDF ready ✓</h3><p>${list.length} item${list.length === 1 ? '' : 's'} · ${pages} page${pages === 1 ? '' : 's'} · ${(blob.size / 1048576).toFixed(1)} MB</p>
+      <div class="btns">
+        ${canShare ? '<button type="button" class="primary big" id="shareP">Share PDF</button>' : ''}
+        <button type="button" class="${canShare ? '' : 'primary '}big" id="dlP">Download PDF</button>
+        <button type="button" class="ghost" id="closeP">Close</button>
+      </div>`);
+    if (canShare) $('shareP').onclick = async () => { try { await navigator.share({ files: [file], title: name }); } catch (e) {} };
+    $('dlP').onclick = () => downloadBlob(blob, name);
+    $('closeP').onclick = hideDialog;
+  } catch (err) {
+    console.error(err);
+    showDialog(`<h3>Something went wrong</h3><p>${esc(err.message || 'Could not create the PDF.')}</p><div class="btns"><button type="button" id="closeP">Close</button></div>`);
+    $('closeP').onclick = hideDialog;
+  }
+});
+$('overlay').addEventListener('click', e => { if (e.target === $('overlay') && $('closeP')) hideDialog(); });
+
+/* ---------- Keep space under the fixed bar ---------- */
+function fitBottom() {
+  const bar = document.querySelector('.bottombar');
+  const need = bar.offsetHeight + 120;
+  const main = document.querySelector('main');
+  main.style.paddingBottom = Math.max(need, 260) + 'px';
+}
+window.addEventListener('resize', fitBottom);
+window.addEventListener('load', fitBottom);
+
+/* ---------- Init ---------- */
+(async () => {
+  await DB.open();
+  try {
+    items = (await DB.get('items')) || [];
+    settings = { ...settings, ...((await DB.get('settings')) || {}) };
+  } catch (e) {}
+  fillSettings(); renderFormPhotos(); renderList();
+})();
+})();
+</script>
+</body>
+</html>
